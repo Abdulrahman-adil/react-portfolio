@@ -4,6 +4,24 @@ import { ExternalLink, Github } from 'lucide-react'
 
 const projects = [
   {
+    title: 'Almanara Financial',
+    description:
+      'A professional financial services website for Almanara Financial, featuring modern design, responsive layout, and comprehensive information about their investment services.',
+    tags: ['HTML', 'CSS', 'JavaScript', 'Responsive', 'Financial'],
+    imageUrl: 'https://picsum.photos/seed/almanara/600/400',
+    demoUrl: 'https://www.almanarafinancial.ae/',
+    repoUrl: '#',
+  },
+  {
+    title: 'Vaniillaa',
+    description:
+      'A beautiful and modern e-commerce website for Vaniillaa, featuring a clean design, smooth user experience, and responsive layout for online shopping.',
+    tags: ['HTML', 'CSS', 'JavaScript', 'Responsive', 'E-commerce'],
+    imageUrl: 'https://picsum.photos/seed/vaniillaa/600/400',
+    demoUrl: 'https://vaniillaa.com/',
+    repoUrl: '#',
+  },
+  {
     title: 'WP Blog',
     description:
       'A fully functional blog built on WordPress, showcasing custom theming and plugin integration.',
@@ -89,6 +107,7 @@ const ProjectCard: React.FC<typeof projects[0]> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-light-accent dark:hover:text-accent transition-colors"
+                title="View source code"
               >
                 <Github size={20} />
               </a>
@@ -99,6 +118,7 @@ const ProjectCard: React.FC<typeof projects[0]> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-light-accent dark:hover:text-accent transition-colors"
+                title="View live demo"
               >
                 <ExternalLink size={20} />
               </a>
