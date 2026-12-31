@@ -9,8 +9,6 @@ on:
 jobs:
   build-and-deploy:
     name: Build & Upload dist/ to Hostinger
-    # Runs manually anytime via "Run workflow", or automatically on push to main
-    # once repository variable HOSTINGER_AUTO_DEPLOY is set to "true".
     if: github.event_name == 'workflow_dispatch' || vars.HOSTINGER_AUTO_DEPLOY == 'true'
     runs-on: ubuntu-latest
 
@@ -30,12 +28,32 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Deploy dist/ to Hostinger via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
-          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: ./
-          protocol: ftps
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy dist/ to Hostinger via lftp
+        env:
+          FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          FTP_USER: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          HOST="${FTP_SERVER#ftp://}"
+          HOST="${HOST#ftps://}"
+          HOST="${HOST%/}"
+
+          LFTP_OPTS="set ftp:ssl-allow true; set ssl:verify-certificate no; set ftp:passive-mode true; set net:timeout 25; set net:max-retries 3;"
+
+          ROOT_LISTING="$(lftp -u "$FTP_USER","$FTP_PASS" -e "$LFTP_OPTS cls -1; bye" "$HOST")"
+          echo "Remote root entries:"
+          echo "$ROOT_LISTING"
+
+          TARGET_DIR="."
+          if echo "$ROOT_LISTING" | grep -qx "public_html/"; then
+            TARGET_DIR="public_html"
+          elif echo "$ROOT_LISTING" | grep -qx "domains/"; then
+            TARGET_DIR="domains/abdulrahmanadel.com/public_html"
+          fi
+
+          echo "Deploying dist/ to remote target: $TARGET_DIR"
+          lftp -u "$FTP_USER","$FTP_PASS" -e "$LFTP_OPTS mirror --reverse --verbose --overwrite --parallel=2 dist/ \"$TARGET_DIR\"; bye" "$HOST"
