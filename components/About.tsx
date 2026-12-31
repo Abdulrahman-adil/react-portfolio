@@ -1,54 +1,52 @@
-
 import React from 'react';
 import AnimatedSection from './AnimatedSection';
-import { Figma, Code, Database, Wind } from 'lucide-react';
+import { CAPABILITIES, Lang, UI_COPY } from '../data/portfolioData';
 
-const skills = [
-  { name: 'C# & .NET', icon: <Code className="w-5 h-5" /> },
-  { name: 'JavaScript (ES6+)', icon: <Code className="w-5 h-5" /> },
-  { name: 'TypeScript', icon: <Code className="w-5 h-5" /> },
-  { name: 'Angular', icon: <Code className="w-5 h-5" /> },
-  { name: 'HTML & CSS', icon: <Code className="w-5 h-5" /> },
-  { name: 'Figma', icon: <Figma className="w-5 h-5" /> },
-  { name: 'SQL & LINQ', icon: <Database className="w-5 h-5" /> },
-  { name: 'Tailwind CSS', icon: <Wind className="w-5 h-5" /> },
-  { name: 'WordPress', icon: <Code className="w-5 h-5" /> },
-];
+interface AboutProps {
+  lang: Lang;
+}
 
-const About: React.FC = () => {
+const About: React.FC<AboutProps> = ({ lang }) => {
+  const { about } = UI_COPY;
+
   return (
-    <AnimatedSection id="about" className="py-24">
-      <h2 className="text-3xl font-bold text-light-heading dark:text-lightest-slate mb-8 font-mono relative w-full flex items-center">
-        <span className="text-2xl text-light-accent dark:text-accent mr-3">01.</span>
-        About Me
-        <span className="h-px bg-light-text/20 dark:bg-lightest-navy/50 flex-grow ml-4"></span>
-      </h2>
-      <div className="grid md:grid-cols-5 gap-12">
-        <div className="md:col-span-3 text-lg space-y-4 text-light-text dark:text-light-slate">
-          <p>
-            Hello! I'm Abdo, a software engineer with a passion for creating dynamic and user-friendly web applications. My journey into web development started with a strong curiosity for how things work, which led me to dive deep into both front-end and back-end technologies.
-          </p>
-          <p>
-            I have extensive experience in .NET (C#) development, building robust and scalable server-side applications. On the front-end, I am proficient in modern frameworks like Angular and skilled in bringing designs to life with HTML, CSS, and TypeScript. I also enjoy using Figma to design intuitive and visually appealing user interfaces.
-          </p>
-          <p>Here are a few technologies I’ve been working with recently:</p>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-sm">
-            {skills.map((skill) => (
-              <li key={skill.name} className="flex items-center space-x-2">
-                <span className="text-light-accent dark:text-accent">{skill.icon}</span>
-                <span>{skill.name}</span>
-              </li>
-            ))}
-          </ul>
+    <AnimatedSection id="about" className="section">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-kicker">{about.kicker[lang]}</span>
+          <h2 className="section-title">{about.title[lang]}</h2>
         </div>
-        <div className="md:col-span-2 relative group w-full max-w-sm mx-auto">
-          <div className="absolute inset-0 bg-light-accent dark:bg-accent rounded-lg transform -rotate-3 group-hover:rotate-0 transition-transform duration-300"></div>
-          <div className="relative w-full h-auto rounded-lg overflow-hidden shadow-xl">
-             <img 
-                src="https://picsum.photos/400/400?grayscale" 
-                alt="Abdo Adel"
-                className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-300" 
-             />
+
+        <div className="about-layout">
+          <div className="about-story">
+            {about.paragraphs[lang].map((text, idx) => (
+              <p key={idx}>{text}</p>
+            ))}
+
+            <div className="principles-list">
+              {about.principles.map((item) => (
+                <div key={item.num} className="principle-row">
+                  <span className="principle-num">{item.num}</span>
+                  <span className="principle-text">{item.text[lang]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="capabilities-grid">
+            {CAPABILITIES.map((group) => (
+              <article key={group.title.en} className="capability-card">
+                <h3 className="capability-title">{group.title[lang]}</h3>
+                <p className="capability-desc">{group.description[lang]}</p>
+                <div className="tag-row">
+                  {group.skills.map((skill) => (
+                    <span key={skill} className="tag-chip">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>

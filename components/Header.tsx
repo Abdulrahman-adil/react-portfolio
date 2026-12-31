@@ -1,104 +1,169 @@
-
-import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Globe, Menu, Moon, Sun, X, ArrowUpRight } from 'lucide-react';
+import { Lang, SITE_LINKS, UI_COPY } from '../data/portfolioData';
 
 interface HeaderProps {
-  theme: string;
-  toggleTheme: () => void;
+  lang: Lang;
+  onToggleLang: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ theme, toggleTheme }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const Header: React.FC<HeaderProps> = ({
+  lang,
+  onToggleLang,
+  theme,
+  onToggleTheme,
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
-
-  const navLinks = [
-    { href: '#about', label: 'About' },
-    { href: '#projects', label: 'Projects' },
-    { href: '#contact', label: 'Contact' },
-  ];
-
-  const handleScroll = () => {
-    if (window.scrollY > 50) {
-      setIsScrolled(true);
-    } else {
-      setIsScrolled(false);
-    }
-  };
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+      const scrollPos = window.scrollY + 140;
+      let current = '';
+      for (const item of UI_COPY.nav) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
     };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen]);
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
     setIsMenuOpen(false);
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-light-bg/80 dark:bg-light-navy/80 backdrop-blur-sm shadow-lg' : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-6 sm:px-8 md:px-16 lg:px-24 xl:px-40 flex justify-between items-center h-20">
-        <a href="#" className="text-2xl font-bold font-mono text-light-accent dark:text-accent tracking-tighter">
-          AA
-        </a>
-        <nav className="hidden md:flex items-center space-x-8">
-          {navLinks.map((link, index) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => scrollToSection(e, link.href)}
-              className="font-mono text-sm text-light-heading dark:text-lightest-slate hover:text-light-accent dark:hover:text-accent transition-colors duration-300"
-            >
-              <span className="text-light-accent dark:text-accent">0{index + 1}.</span> {link.label}
-            </a>
-          ))}
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-light-accent dark:text-accent hover:bg-light-accent/10 dark:hover:bg-accent/10 transition-colors"
+    <>
+      <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
+        <div className="container header-inner">
+          <a
+            href="#home"
+            id="nav-brand"
+            className="brand-mark"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-        </nav>
-        <div className="md:hidden flex items-center">
-           <button
-            onClick={toggleTheme}
-            className="p-2 mr-2 rounded-full text-light-accent dark:text-accent hover:bg-light-accent/10 dark:hover:bg-accent/10 transition-colors"
-          >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-light-accent dark:text-accent z-50">
-            {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-      </div>
+            <span>{UI_COPY.brand[lang]}</span>
+            <span className="brand-dot">.</span>
+          </a>
 
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden fixed top-0 right-0 h-full w-3/4 bg-light-bg dark:bg-light-navy shadow-xl transform transition-transform duration-300 ease-in-out ${
-          isMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        <nav className="flex flex-col items-center justify-center h-full space-y-8">
-          {navLinks.map((link, index) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => scrollToSection(e, link.href)}
-              className="font-mono text-lg text-light-heading dark:text-lightest-slate hover:text-light-accent dark:hover:text-accent transition-colors"
+          <nav className="nav-desktop" aria-label="Primary navigation">
+            {UI_COPY.nav.map((item) => (
+              <a
+                key={item.id}
+                id={`nav-link-${item.id}`}
+                href={`#${item.id}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+                className={`nav-link ${activeSection === item.id ? 'is-active' : ''}`}
+              >
+                {item.label[lang]}
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-controls">
+            <button
+              id="lang-toggle"
+              type="button"
+              onClick={onToggleLang}
+              className="icon-control"
+              aria-label={lang === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+              title={lang === 'en' ? 'التبديل للعربية' : 'Switch to English'}
             >
-               <span className="text-light-accent dark:text-accent block text-center mb-1">0{index + 1}.</span> {link.label}
+              <Globe size={15} />
+              <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
+            </button>
+
+            <button
+              id="theme-toggle"
+              type="button"
+              onClick={onToggleTheme}
+              className="icon-control icon-control--square"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className="icon-control icon-control--square menu-toggle"
+              aria-label="Toggle navigation menu"
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Drawer */}
+      <div
+        className={`mobile-backdrop ${isMenuOpen ? 'is-open' : ''}`}
+        onClick={() => setIsMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        className={`mobile-drawer ${isMenuOpen ? 'is-open' : ''}`}
+        aria-label="Mobile navigation"
+      >
+        <nav className="mobile-nav-list">
+          {UI_COPY.nav.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
+              className={`mobile-nav-link ${activeSection === item.id ? 'is-active' : ''}`}
+            >
+              <span>{item.label[lang]}</span>
+              <ArrowUpRight size={17} />
             </a>
           ))}
         </nav>
-      </div>
-    </header>
+
+        <div className="mobile-drawer-footer">
+          <a
+            href={SITE_LINKS.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary"
+          >
+            {lang === 'en' ? 'YouTube Channel' : 'قناة اليوتيوب'}
+          </a>
+          <a
+            href={SITE_LINKS.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+          >
+            {lang === 'en' ? 'Chat on WhatsApp' : 'تواصل عبر واتساب'}
+          </a>
+        </div>
+      </aside>
+    </>
   );
 };
 

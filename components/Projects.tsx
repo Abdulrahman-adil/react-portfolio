@@ -1,165 +1,305 @@
-import React from 'react'
-import AnimatedSection from './AnimatedSection'
-import { ExternalLink, Github } from 'lucide-react'
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  X,
+  Youtube,
+} from 'lucide-react';
+import AnimatedSection from './AnimatedSection';
+import {
+  Lang,
+  ProjectCategory,
+  ProjectItem,
+  PROJECTS,
+  UI_COPY,
+} from '../data/portfolioData';
 
-const projects = [
-  {
-    title: 'Almanara Financial',
-    description:
-      'A professional financial services website for Almanara Financial, featuring modern design, responsive layout, and comprehensive information about their investment services.',
-    tags: ['HTML', 'CSS', 'JavaScript', 'Responsive', 'Financial'],
-    imageUrl: 'https://picsum.photos/seed/almanara/600/400',
-    demoUrl: 'https://www.almanarafinancial.ae/',
-    repoUrl: '#',
-  },
-  {
-    title: 'Vaniillaa',
-    description:
-      'A beautiful and modern e-commerce website for Vaniillaa, featuring a clean design, smooth user experience, and responsive layout for online shopping.',
-    tags: ['HTML', 'CSS', 'JavaScript', 'Responsive', 'E-commerce'],
-    imageUrl: 'https://picsum.photos/seed/vaniillaa/600/400',
-    demoUrl: 'https://vaniillaa.com/',
-    repoUrl: '#',
-  },
-  {
-    title: 'WP Blog',
-    description:
-      'A fully functional blog built on WordPress, showcasing custom theming and plugin integration.',
-    tags: ['WordPress', 'PHP', 'CSS', 'Bootstrap'],
-    imageUrl: 'https://picsum.photos/seed/wpblog/600/400',
-    demoUrl: '#',
-    repoUrl: '#',
-  },
-  {
-    title: 'Special Design',
-    description:
-      'A unique and creative web design implementation with a focus on modern UI/UX principles and animations.',
-    tags: ['HTML', 'CSS', 'JavaScript', 'Responsive'],
-    imageUrl: 'https://picsum.photos/seed/special/600/400',
-    demoUrl: 'https://compassionate-easley-d8d851.netlify.app/',
-    repoUrl: '#',
-  },
-  {
-    title: 'QR Code Generator',
-    description:
-      'A simple and effective tool to generate QR codes from any text or URL input, built with vanilla JavaScript.',
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    imageUrl: 'https://picsum.photos/seed/qrcode/600/400',
-    demoUrl: 'https://abdulrahman-adil.github.io/QR-Code-Generator/',
-    repoUrl: '#',
-  },
-  {
-    title: 'Image Color Editor',
-    description:
-      'An in-browser image editor that allows users to apply filters and adjust color properties.',
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    imageUrl: 'https://picsum.photos/seed/editor/600/400',
-    demoUrl: 'https://abdulrahman-adil.github.io/ImageEditor/',
-    repoUrl: '#',
-  },
-  {
-    title: 'Responsive Landing Page',
-    description:
-      'A modern, glassmorphism-style landing page designed to be fully responsive across all devices.',
-    tags: ['HTML', 'CSS', 'Responsive'],
-    imageUrl: 'https://picsum.photos/seed/landing/600/400',
-    demoUrl: 'https://abdulrahman-adil.github.io/ResponsiveGlassWebsite/',
-    repoUrl: '#',
-  },
-  {
-    title: 'Business Template',
-    description:
-      'A professional and clean template for business websites, featuring multiple sections and a contact form.',
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    imageUrl: 'https://picsum.photos/seed/business/600/400',
-    demoUrl: '#',
-    repoUrl: '#',
-  },
-]
+interface ProjectsProps {
+  lang: Lang;
+}
 
-const ProjectCard: React.FC<typeof projects[0]> = ({
-  title,
-  description,
-  tags,
-  imageUrl,
-  demoUrl,
-  repoUrl,
-}) => {
+const Projects: React.FC<ProjectsProps> = ({ lang }) => {
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('all');
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+
+  const { projects: copy } = UI_COPY;
+
+  const filteredProjects =
+    activeCategory === 'all'
+      ? PROJECTS
+      : PROJECTS.filter((item) => item.category === activeCategory);
+
+  const countByCategory = (cat: ProjectCategory) =>
+    cat === 'all'
+      ? PROJECTS.length
+      : PROJECTS.filter((item) => item.category === cat).length;
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProject]);
+
   return (
-    <div className="group relative flex flex-col bg-light-card dark:bg-light-navy rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:-translate-y-2">
-      <div className="relative h-48 w-full">
-        <img
-          src={imageUrl}
-          alt={title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-navy/50 group-hover:bg-navy/70 transition-colors"></div>
-      </div>
-      <div className="p-6 flex flex-col flex-grow">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-bold text-light-heading dark:text-white group-hover:text-light-accent dark:group-hover:text-accent transition-colors">
-            {title}
-          </h3>
-          <div className="flex space-x-3 text-light-text dark:text-light-slate">
-            {repoUrl && repoUrl !== '#' && (
-              <a
-                href={repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-light-accent dark:hover:text-accent transition-colors"
-                title="View source code"
-              >
-                <Github size={20} />
-              </a>
-            )}
-            {demoUrl && demoUrl !== '#' && (
-              <a
-                href={demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-light-accent dark:hover:text-accent transition-colors"
-                title="View live demo"
-              >
-                <ExternalLink size={20} />
-              </a>
-            )}
+    <>
+      <AnimatedSection id="projects" className="section">
+        <div className="container">
+          <div className="section-header">
+            <span className="section-kicker">{copy.kicker[lang]}</span>
+            <h2 className="section-title">{copy.title[lang]}</h2>
+            <p className="section-subtitle">{copy.subtitle[lang]}</p>
+          </div>
+
+          <div className="projects-toolbar">
+            <div className="filter-tabs" role="tablist" aria-label="Project categories">
+              {copy.filters.map((filter) => {
+                const isActive = activeCategory === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    id={`filter-${filter.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCategory(filter.id)}
+                    className={`filter-tab ${isActive ? 'is-active' : ''}`}
+                  >
+                    <span>{filter.label[lang]}</span>
+                    <span className="filter-count">{countByCategory(filter.id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="projects-grid">
+            {filteredProjects.map((project) => (
+              <article key={project.id} className="project-card">
+                <button
+                  type="button"
+                  className="project-media-btn"
+                  onClick={() => setSelectedProject(project)}
+                  aria-label={`${copy.viewDetails[lang]}: ${project.title[lang]}`}
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title[lang]}
+                    className="project-img"
+                  />
+                  <div className="project-meta-overlay">
+                    <span className="project-cat-badge">
+                      {project.categoryLabel[lang]}
+                    </span>
+                    <span className="project-year-badge">{project.year}</span>
+                  </div>
+                </button>
+
+                <div className="project-body">
+                  <div className="project-title-row">
+                    <button
+                      type="button"
+                      className="project-title"
+                      onClick={() => setSelectedProject(project)}
+                    >
+                      {project.title[lang]}
+                    </button>
+
+                    <div className="project-links">
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-icon-link"
+                          aria-label={`GitHub repository for ${project.title.en}`}
+                          title={copy.modal.sourceCode[lang]}
+                        >
+                          <Github size={16} />
+                        </a>
+                      )}
+                      {project.youtubeUrl && (
+                        <a
+                          href={project.youtubeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-icon-link"
+                          aria-label={`YouTube video for ${project.title.en}`}
+                          title={copy.modal.watchCourse[lang]}
+                        >
+                          <Youtube size={16} />
+                        </a>
+                      )}
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-icon-link"
+                          aria-label={`Live site for ${project.title.en}`}
+                          title={copy.modal.liveDemo[lang]}
+                        >
+                          <ExternalLink size={16} />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="project-summary">{project.summary[lang]}</p>
+
+                  <div className="project-footer">
+                    <div className="tag-row" style={{ marginTop: 0, paddingTop: 0 }}>
+                      {project.tags.slice(0, 3).map((tag) => (
+                        <span key={tag} className="tag-chip">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <button
+                      id={`open-project-${project.id}`}
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="details-trigger"
+                    >
+                      <span>{copy.viewDetails[lang]}</span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-        <p className="text-light-text dark:text-light-slate mb-4 flex-grow">
-          {description}
-        </p>
-        <div className="flex flex-wrap gap-2 font-mono text-xs text-light-text dark:text-light-slate">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="bg-light-accent/10 dark:bg-accent/10 px-2 py-1 rounded"
+      </AnimatedSection>
+
+      {/* Interactive Project Case-Study Modal */}
+      {selectedProject && (
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedProject(null);
+          }}
+        >
+          <div className="modal-panel">
+            <button
+              id="close-project-modal"
+              type="button"
+              onClick={() => setSelectedProject(null)}
+              className="modal-close"
+              aria-label="Close project details"
             >
-              {tag}
-            </span>
-          ))}
+              <X size={20} />
+            </button>
+
+            <img
+              src={selectedProject.image}
+              alt={selectedProject.title[lang]}
+              className="modal-hero-img"
+            />
+
+            <div className="modal-content">
+              <div>
+                <div className="modal-meta">
+                  <span>{selectedProject.categoryLabel[lang]}</span>
+                  <span>·</span>
+                  <span>{selectedProject.year}</span>
+                  <span>·</span>
+                  <span>{selectedProject.role[lang]}</span>
+                </div>
+                <h3 id="project-modal-title" className="modal-title" style={{ marginTop: '0.4rem' }}>
+                  {selectedProject.title[lang]}
+                </h3>
+                <p className="project-summary" style={{ marginTop: '0.6rem' }}>
+                  {selectedProject.summary[lang]}
+                </p>
+              </div>
+
+              <div className="modal-grid">
+                <div className="modal-block">
+                  <div className="modal-block-label">{copy.modal.challenge[lang]}</div>
+                  <p>{selectedProject.challenge[lang]}</p>
+                </div>
+                <div className="modal-block">
+                  <div className="modal-block-label">{copy.modal.solution[lang]}</div>
+                  <p>{selectedProject.solution[lang]}</p>
+                </div>
+              </div>
+
+              <div>
+                <div className="modal-block-label" style={{ marginBottom: '0.7rem' }}>
+                  {copy.modal.highlights[lang]}
+                </div>
+                <ul className="modal-highlights">
+                  {selectedProject.highlights[lang].map((point, idx) => (
+                    <li key={idx}>
+                      <CheckCircle2 size={16} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="tag-row" style={{ marginTop: 0 }}>
+                {selectedProject.tags.map((tag) => (
+                  <span key={tag} className="tag-chip">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div className="modal-actions">
+                {selectedProject.liveUrl && (
+                  <a
+                    href={selectedProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary"
+                  >
+                    <ExternalLink size={16} />
+                    <span>{copy.modal.liveDemo[lang]}</span>
+                  </a>
+                )}
+                {selectedProject.repoUrl && (
+                  <a
+                    href={selectedProject.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    <Github size={16} />
+                    <span>{copy.modal.sourceCode[lang]}</span>
+                  </a>
+                )}
+                {selectedProject.youtubeUrl && (
+                  <a
+                    href={selectedProject.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    <Youtube size={16} />
+                    <span>{copy.modal.watchCourse[lang]}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  )
-}
+      )}
+    </>
+  );
+};
 
-const Projects: React.FC = () => {
-  return (
-    <AnimatedSection id="projects" className="py-24">
-      <h2 className="text-3xl font-bold text-light-heading dark:text-lightest-slate mb-8 font-mono relative w-full flex items-center">
-        <span className="text-2xl text-light-accent dark:text-accent mr-3">
-          02.
-        </span>
-        Some Things I’ve Built
-        <span className="h-px bg-light-text/20 dark:bg-lightest-navy/50 flex-grow ml-4"></span>
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project) => (
-          <ProjectCard key={project.title} {...project} />
-        ))}
-      </div>
-    </AnimatedSection>
-  )
-}
-
-export default Projects
+export default Projects;

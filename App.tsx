@@ -1,41 +1,71 @@
-import React, { useState, useEffect } from 'react'
-import Header from './components/Header'
-import Hero from './components/Hero'
-import About from './components/About'
-import Projects from './components/Projects'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import OurPlane from './components/OurPlane'
+import React, { useEffect, useState } from 'react';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import About from './components/About';
+import Projects from './components/Projects';
+import YouTubeSection from './components/YouTubeSection';
+import Services from './components/Services';
+import Contact from './components/Contact';
+import Footer from './components/Footer';
+import { Lang } from './data/portfolioData';
 
 const App: React.FC = () => {
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('portfolio_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
+
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = localStorage.getItem('portfolio_lang');
+    return saved === 'ar' ? 'ar' : 'en';
+  });
 
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('portfolio_theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0A0B0D' : '#F7F5F0');
     }
-    localStorage.setItem('theme', theme)
-  }, [theme])
+  }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark')
-  }
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title =
+      lang === 'ar'
+        ? 'عبدالرحمن عادل — مهندس برمجيات وذكاء اصطناعي'
+        : 'Abdulrahman Adel — Full-Stack Software & AI Engineer';
+    localStorage.setItem('portfolio_lang', lang);
+  }, [lang]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleLang = () => setLang((prev) => (prev === 'en' ? 'ar' : 'en'));
 
   return (
-    <div className="bg-light-bg dark:bg-navy text-light-text dark:text-slate font-sans transition-colors duration-300">
-      <Header theme={theme} toggleTheme={toggleTheme} />
-      <main className="px-6 sm:px-8 md:px-16 lg:px-24 xl:px-40 max-w-screen-xl mx-auto">
-        <Hero />
-        <About />
-        <Projects />
-        <Contact />
-        <OurPlane />
+    <div className="app-shell">
+      <Header
+        lang={lang}
+        onToggleLang={toggleLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+      <main>
+        <Hero lang={lang} />
+        <hr className="section-divider" />
+        <About lang={lang} />
+        <hr className="section-divider" />
+        <Projects lang={lang} />
+        <hr className="section-divider" />
+        <YouTubeSection lang={lang} />
+        <hr className="section-divider" />
+        <Services lang={lang} />
+        <hr className="section-divider" />
+        <Contact lang={lang} />
       </main>
-      <Footer />
+      <Footer lang={lang} />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default App;
