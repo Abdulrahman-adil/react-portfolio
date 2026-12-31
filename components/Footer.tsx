@@ -1,45 +1,53 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { Lang, SITE_LINKS, UI_COPY } from '../data/portfolioData';
 
-const Footer: React.FC = () => {
-  const [isVisible, setIsVisible] = useState(false);
+interface FooterProps {
+  lang: Lang;
+}
 
-  const toggleVisibility = () => {
-    if (window.pageYOffset > 300) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
+const Footer: React.FC<FooterProps> = ({ lang }) => {
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    window.addEventListener('scroll', toggleVisibility);
-    return () => {
-      window.removeEventListener('scroll', toggleVisibility);
-    };
+    const onScroll = () => setShowTop(window.scrollY > 420);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <footer className="relative py-8 text-center text-light-text dark:text-slate">
-      <div className="container mx-auto px-6">
-        <p className="font-mono text-sm">
-          Designed & Built by Abdo Adel &copy; {new Date().getFullYear()}
+    <footer className="site-footer">
+      <div className="container footer-inner">
+        <p className="footer-copy">
+          &copy; {new Date().getFullYear()} {UI_COPY.footer.rights[lang]}
         </p>
+
+        <div className="footer-links">
+          <a href={SITE_LINKS.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <a href={SITE_LINKS.youtube} target="_blank" rel="noopener noreferrer">
+            YouTube
+          </a>
+          <a href={SITE_LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
+          <a href={SITE_LINKS.whatsapp} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+          <a href={`mailto:${SITE_LINKS.email}`}>Email</a>
+        </div>
       </div>
-      {isVisible && (
+
+      {showTop && (
         <button
-          onClick={scrollToTop}
-          className="fixed bottom-6 right-6 p-3 rounded-full bg-light-accent/20 dark:bg-accent/10 text-light-accent dark:text-accent hover:bg-light-accent/30 dark:hover:bg-accent/20 transition-all duration-300"
+          id="back-to-top"
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="back-to-top"
+          aria-label={lang === 'en' ? 'Back to top' : 'العودة للأعلى'}
         >
-          <ArrowUp size={24} />
+          <ArrowUp size={19} />
         </button>
       )}
     </footer>

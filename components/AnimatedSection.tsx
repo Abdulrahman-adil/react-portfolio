@@ -1,16 +1,23 @@
-
-import React, { useState, useEffect, useRef, ReactNode } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface AnimatedSectionProps {
-  children: ReactNode;
+  children: React.ReactNode;
+  id?: string;
   className?: string;
 }
 
-const AnimatedSection: React.FC<AnimatedSectionProps> = ({ children, className = '' }) => {
+const AnimatedSection: React.FC<AnimatedSectionProps> = ({
+  children,
+  id,
+  className = '',
+}) => {
   const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -18,34 +25,21 @@ const AnimatedSection: React.FC<AnimatedSectionProps> = ({ children, className =
           observer.unobserve(entry.target);
         }
       },
-      {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.1,
-      }
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
     );
 
-    const currentRef = sectionRef.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
-    };
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <div
+    <section
+      id={id}
       ref={sectionRef}
-      className={`${className} transition-all duration-1000 ease-out transform ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-      }`}
+      className={`reveal ${isVisible ? 'is-visible' : ''} ${className}`.trim()}
     >
       {children}
-    </div>
+    </section>
   );
 };
 
