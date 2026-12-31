@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Github, Play, Youtube } from 'lucide-react';
 import AnimatedSection from './AnimatedSection';
+import { InteractiveTiltCard, Magnetic } from './MotionPrimitives';
 import { Lang, SITE_LINKS, UI_COPY } from '../data/portfolioData';
 
 interface YouTubeSectionProps {
@@ -21,7 +22,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
         </div>
 
         <div className="youtube-layout">
-          <article className="youtube-feature">
+          <InteractiveTiltCard className="youtube-feature stagger-item" maxTilt={3.5}>
             <div>
               <div className="channel-handle">
                 <Youtube size={18} />
@@ -42,16 +43,18 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
             </div>
 
             <div className="hero-actions" style={{ marginBottom: 0 }}>
-              <a
-                id="youtube-course-cta"
-                href={SITE_LINKS.youtubeCourse}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary"
-              >
-                <Play size={16} />
-                <span>{youtube.watchPlaylist[lang]}</span>
-              </a>
+              <Magnetic>
+                <a
+                  id="youtube-course-cta"
+                  href={SITE_LINKS.youtubeCourse}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary"
+                >
+                  <Play size={16} />
+                  <span>{youtube.watchPlaylist[lang]}</span>
+                </a>
+              </Magnetic>
 
               <a
                 id="youtube-channel-cta"
@@ -74,20 +77,21 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
                 <span>{youtube.courseRepo[lang]}</span>
               </a>
             </div>
-          </article>
+          </InteractiveTiltCard>
 
           <div className="youtube-series-stack">
-            {youtube.series.map((item) => (
+            {youtube.series.map((item, idx) => (
               <a
                 key={item.tag}
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="series-card"
+                className="series-card stagger-item"
+                style={{ '--stagger': `${(idx + 1) * 90}ms` } as React.CSSProperties}
               >
                 <div className="series-top">
                   <span className="series-tag">{item.tag}</span>
-                  <ArrowUpRight size={17} style={{ color: 'var(--ink-muted)' }} />
+                  <ArrowUpRight size={17} className="series-arrow" />
                 </div>
                 <h3 className="series-title">{item.title[lang]}</h3>
                 <p className="series-desc">{item.desc[lang]}</p>

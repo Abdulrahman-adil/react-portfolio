@@ -8,6 +8,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import AnimatedSection from './AnimatedSection';
+import { InteractiveTiltCard } from './MotionPrimitives';
 import {
   Lang,
   ProjectCategory,
@@ -82,8 +83,13 @@ const Projects: React.FC<ProjectsProps> = ({ lang }) => {
           </div>
 
           <div className="projects-grid">
-            {filteredProjects.map((project) => (
-              <article key={project.id} className="project-card">
+            {filteredProjects.map((project, idx) => (
+              <InteractiveTiltCard
+                key={`${activeCategory}-${project.id}`}
+                className="project-card project-card-enter"
+                maxTilt={4}
+                style={{ '--stagger': `${idx * 65}ms` } as React.CSSProperties}
+              >
                 <button
                   type="button"
                   className="project-media-btn"
@@ -175,7 +181,7 @@ const Projects: React.FC<ProjectsProps> = ({ lang }) => {
                     </button>
                   </div>
                 </div>
-              </article>
+              </InteractiveTiltCard>
             ))}
           </div>
         </div>
@@ -218,7 +224,11 @@ const Projects: React.FC<ProjectsProps> = ({ lang }) => {
                   <span>·</span>
                   <span>{selectedProject.role[lang]}</span>
                 </div>
-                <h3 id="project-modal-title" className="modal-title" style={{ marginTop: '0.4rem' }}>
+                <h3
+                  id="project-modal-title"
+                  className="modal-title"
+                  style={{ marginTop: '0.4rem' }}
+                >
                   {selectedProject.title[lang]}
                 </h3>
                 <p className="project-summary" style={{ marginTop: '0.6rem' }}>

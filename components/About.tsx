@@ -1,5 +1,6 @@
 import React from 'react';
 import AnimatedSection from './AnimatedSection';
+import { InteractiveTiltCard } from './MotionPrimitives';
 import { CAPABILITIES, Lang, UI_COPY } from '../data/portfolioData';
 
 interface AboutProps {
@@ -24,8 +25,12 @@ const About: React.FC<AboutProps> = ({ lang }) => {
             ))}
 
             <div className="principles-list">
-              {about.principles.map((item) => (
-                <div key={item.num} className="principle-row">
+              {about.principles.map((item, idx) => (
+                <div
+                  key={item.num}
+                  className="principle-row stagger-item"
+                  style={{ '--stagger': `${idx * 90}ms` } as React.CSSProperties}
+                >
                   <span className="principle-num">{item.num}</span>
                   <span className="principle-text">{item.text[lang]}</span>
                 </div>
@@ -34,8 +39,13 @@ const About: React.FC<AboutProps> = ({ lang }) => {
           </div>
 
           <div className="capabilities-grid">
-            {CAPABILITIES.map((group) => (
-              <article key={group.title.en} className="capability-card">
+            {CAPABILITIES.map((group, idx) => (
+              <InteractiveTiltCard
+                key={group.title.en}
+                className="capability-card stagger-item"
+                maxTilt={4.5}
+                style={{ '--stagger': `${idx * 85}ms` } as React.CSSProperties}
+              >
                 <h3 className="capability-title">{group.title[lang]}</h3>
                 <p className="capability-desc">{group.description[lang]}</p>
                 <div className="tag-row">
@@ -45,7 +55,7 @@ const About: React.FC<AboutProps> = ({ lang }) => {
                     </span>
                   ))}
                 </div>
-              </article>
+              </InteractiveTiltCard>
             ))}
           </div>
         </div>
