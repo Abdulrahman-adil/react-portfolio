@@ -11,6 +11,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import PreloaderCurtain from './components/PreloaderCurtain';
 import CustomCursor from './components/CustomCursor';
+import LiveEngagementBar from './components/LiveEngagementBar';
 import { CursorSpotlight, ScrollProgressBar } from './components/MotionPrimitives';
 import { Lang } from './data/portfolioData';
 
@@ -74,6 +75,7 @@ const App: React.FC = () => {
         <hr className="section-divider" />
         <Contact lang={lang} />
       </main>
+      <LiveEngagementBar lang={lang} />
       <Footer lang={lang} />
     </div>
   );
