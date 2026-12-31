@@ -47,6 +47,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
                 <a
                   id="youtube-course-cta"
                   href={SITE_LINKS.youtubeCourse}
+                  data-cursor={lang === 'ar' ? 'شاهد' : 'WATCH'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary"
@@ -59,6 +60,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
               <a
                 id="youtube-channel-cta"
                 href={SITE_LINKS.youtube}
+                data-cursor={lang === 'ar' ? 'القناة' : 'CHANNEL'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary"
@@ -84,6 +86,7 @@ const YouTubeSection: React.FC<YouTubeSectionProps> = ({ lang }) => {
               <a
                 key={item.tag}
                 href={item.url}
+                data-cursor={lang === 'ar' ? 'شاهد' : 'WATCH'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="series-card stagger-item"
