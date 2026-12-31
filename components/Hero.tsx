@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import abdoPortrait from '../assets/abdo.jpg';
 import { Lang, SITE_LINKS, UI_COPY } from '../data/portfolioData';
+import KineticFluidCanvas from './KineticFluidCanvas';
 import {
   InteractiveTiltCard,
   Magnetic,
@@ -18,6 +19,7 @@ import {
 
 interface HeroProps {
   lang: Lang;
+  theme: 'dark' | 'light';
 }
 
 const HERO_PHRASES = {
@@ -25,7 +27,7 @@ const HERO_PHRASES = {
   ar: ['بجودة وتأثير حقيقي.', 'لتطوير أعمالك.', 'بقوة الذكاء الاصطناعي.'],
 };
 
-const Hero: React.FC<HeroProps> = ({ lang }) => {
+const Hero: React.FC<HeroProps> = ({ lang, theme }) => {
   const { hero } = UI_COPY;
 
   const socials = [
@@ -47,13 +49,14 @@ const Hero: React.FC<HeroProps> = ({ lang }) => {
 
   return (
     <section id="home" className="hero-section">
-      <div className="container">
+      <KineticFluidCanvas theme={theme} />
+      <div className="container hero-content-layer">
         <div className="hero-grid">
           <div>
-            <p className="hero-eyebrow hero-enter" style={{ '--delay': '0ms' } as React.CSSProperties}>
+            <p className="hero-eyebrow hero-enter" style={{ '--delay': '180ms' } as React.CSSProperties}>
               {hero.eyebrow[lang]}
             </p>
-            <h1 className="hero-title hero-enter" style={{ '--delay': '80ms' } as React.CSSProperties}>
+            <h1 className="hero-title hero-enter" style={{ '--delay': '260ms' } as React.CSSProperties}>
               {hero.titleStart[lang]}
               <br />
               <PhraseRotator
@@ -63,19 +66,20 @@ const Hero: React.FC<HeroProps> = ({ lang }) => {
             </h1>
             <p
               className="hero-description hero-enter"
-              style={{ '--delay': '170ms' } as React.CSSProperties}
+              style={{ '--delay': '340ms' } as React.CSSProperties}
             >
               {hero.description[lang]}
             </p>
 
             <div
               className="hero-actions hero-enter"
-              style={{ '--delay': '250ms' } as React.CSSProperties}
+              style={{ '--delay': '420ms' } as React.CSSProperties}
             >
               <Magnetic>
                 <a
                   id="hero-cta-projects"
                   href="#projects"
+                  data-cursor={lang === 'ar' ? 'الأعمال' : 'WORK'}
                   onClick={(e) => scrollTo(e, 'projects')}
                   className="btn btn-primary"
                 >
@@ -87,6 +91,7 @@ const Hero: React.FC<HeroProps> = ({ lang }) => {
                 <a
                   id="hero-cta-contact"
                   href="#contact"
+                  data-cursor={lang === 'ar' ? 'ابدأ' : 'START'}
                   onClick={(e) => scrollTo(e, 'contact')}
                   className="btn btn-secondary"
                 >
@@ -98,7 +103,7 @@ const Hero: React.FC<HeroProps> = ({ lang }) => {
 
             <div
               className="hero-socials hero-enter"
-              style={{ '--delay': '330ms' } as React.CSSProperties}
+              style={{ '--delay': '500ms' } as React.CSSProperties}
             >
               {socials.map((item) => (
                 <a
@@ -118,35 +123,37 @@ const Hero: React.FC<HeroProps> = ({ lang }) => {
 
           <div
             className="hero-portrait-wrap hero-enter"
-            style={{ '--delay': '180ms' } as React.CSSProperties}
+            style={{ '--delay': '320ms' } as React.CSSProperties}
           >
-            <InteractiveTiltCard className="portrait-frame" maxTilt={6}>
-              <img
-                src={abdoPortrait}
-                alt={
-                  lang === 'en'
-                    ? 'Abdulrahman Adel — Software Engineer'
-                    : 'عبدالرحمن عادل — مهندس برمجيات'
-                }
-                className="portrait-img"
-              />
-              <div className="portrait-caption">
-                <div>
-                  <div className="portrait-name">{hero.portraitRole[lang]}</div>
-                  <div className="portrait-loc">
-                    <MapPin size={13} />
-                    <span>{hero.portraitLoc[lang]}</span>
+            <div data-cursor={lang === 'ar' ? 'مرحباً' : 'HELLO'}>
+              <InteractiveTiltCard className="portrait-frame" maxTilt={7}>
+                <img
+                  src={abdoPortrait}
+                  alt={
+                    lang === 'en'
+                      ? 'Abdulrahman Adel — Software Engineer'
+                      : 'عبدالرحمن عادل — مهندس برمجيات'
+                  }
+                  className="portrait-img"
+                />
+                <div className="portrait-caption">
+                  <div>
+                    <div className="portrait-name">{hero.portraitRole[lang]}</div>
+                    <div className="portrait-loc">
+                      <MapPin size={13} />
+                      <span>{hero.portraitLoc[lang]}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </InteractiveTiltCard>
+              </InteractiveTiltCard>
+            </div>
 
             <div className="hero-metrics">
               {hero.metrics.map((metric, idx) => (
                 <div
                   key={idx}
                   className="metric-item hero-enter"
-                  style={{ '--delay': `${320 + idx * 70}ms` } as React.CSSProperties}
+                  style={{ '--delay': `${460 + idx * 70}ms` } as React.CSSProperties}
                 >
                   <div className="metric-value">{metric.value[lang]}</div>
                   <div className="metric-label">{metric.label[lang]}</div>

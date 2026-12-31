@@ -18,7 +18,7 @@ const ITEMS_EN = [
 ];
 
 const ITEMS_AR = [
-  'هندسة C# و .NET',
+  'هندسة الأنظمة بـ ASP.NET',
   'React 19 و TypeScript',
   'هندسة الذكاء الاصطناعي',
   'أنظمة ERP والمحاسبة',
