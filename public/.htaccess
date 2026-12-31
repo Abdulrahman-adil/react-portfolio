@@ -24,3 +24,8 @@
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
+
+# Protect internal JSON storage from direct browser access
+<FilesMatch "stats-data\.json$">
+  Require all denied
+</FilesMatch>
