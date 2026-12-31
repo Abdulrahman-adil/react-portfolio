@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import TechMarquee from './components/TechMarquee';
 import About from './components/About';
 import Projects from './components/Projects';
 import YouTubeSection from './components/YouTubeSection';
 import Services from './components/Services';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import { CursorSpotlight, ScrollProgressBar } from './components/MotionPrimitives';
 import { Lang } from './data/portfolioData';
 
 const App: React.FC = () => {
@@ -44,6 +46,8 @@ const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <ScrollProgressBar />
+      <CursorSpotlight />
       <Header
         lang={lang}
         onToggleLang={toggleLang}
@@ -52,7 +56,7 @@ const App: React.FC = () => {
       />
       <main>
         <Hero lang={lang} />
-        <hr className="section-divider" />
+        <TechMarquee lang={lang} />
         <About lang={lang} />
         <hr className="section-divider" />
         <Projects lang={lang} />

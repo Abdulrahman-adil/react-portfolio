@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, MessageCircle } from 'lucide-react';
 import AnimatedSection from './AnimatedSection';
+import { InteractiveTiltCard, Magnetic } from './MotionPrimitives';
 import { Lang, SERVICE_PLANS, SITE_LINKS, UI_COPY } from '../data/portfolioData';
 
 interface ServicesProps {
@@ -50,12 +51,14 @@ const Services: React.FC<ServicesProps> = ({ lang }) => {
         </div>
 
         <div className="plans-grid">
-          {SERVICE_PLANS.map((plan) => {
+          {SERVICE_PLANS.map((plan, idx) => {
             const displayPrice = currency === 'USD' ? plan.priceUsd : plan.priceAed;
             return (
-              <article
+              <InteractiveTiltCard
                 key={plan.id}
-                className={`plan-card ${plan.featured ? 'is-featured' : ''}`}
+                className={`plan-card stagger-item ${plan.featured ? 'is-featured' : ''}`}
+                maxTilt={4}
+                style={{ '--stagger': `${idx * 90}ms` } as React.CSSProperties}
               >
                 <div className="plan-header">
                   <h3 className="plan-name">{plan.name[lang]}</h3>
@@ -64,7 +67,9 @@ const Services: React.FC<ServicesProps> = ({ lang }) => {
 
                 <div>
                   <div className="plan-price-row">
-                    <span className="plan-price">{displayPrice}</span>
+                    <span key={`${plan.id}-${currency}`} className="plan-price price-pop">
+                      {displayPrice}
+                    </span>
                   </div>
                   <div className="plan-timeline">{plan.timeline[lang]}</div>
                 </div>
@@ -72,25 +77,40 @@ const Services: React.FC<ServicesProps> = ({ lang }) => {
                 <p className="plan-desc">{plan.description[lang]}</p>
 
                 <ul className="plan-features">
-                  {plan.features[lang].map((feature, idx) => (
-                    <li key={idx}>
+                  {plan.features[lang].map((feature, fIdx) => (
+                    <li key={fIdx}>
                       <Check size={16} />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
 
-                <a
-                  id={`plan-cta-${plan.id}`}
-                  href={getWhatsAppPlanUrl(plan.name[lang], displayPrice)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`btn plan-cta ${plan.featured ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  <MessageCircle size={16} />
-                  <span>{services.startPlan[lang]}</span>
-                </a>
-              </article>
+                {plan.featured ? (
+                  <Magnetic className="plan-cta-wrap">
+                    <a
+                      id={`plan-cta-${plan.id}`}
+                      href={getWhatsAppPlanUrl(plan.name[lang], displayPrice)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn plan-cta btn-primary"
+                    >
+                      <MessageCircle size={16} />
+                      <span>{services.startPlan[lang]}</span>
+                    </a>
+                  </Magnetic>
+                ) : (
+                  <a
+                    id={`plan-cta-${plan.id}`}
+                    href={getWhatsAppPlanUrl(plan.name[lang], displayPrice)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn plan-cta btn-secondary"
+                  >
+                    <MessageCircle size={16} />
+                    <span>{services.startPlan[lang]}</span>
+                  </a>
+                )}
+              </InteractiveTiltCard>
             );
           })}
         </div>
